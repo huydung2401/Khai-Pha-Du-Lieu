@@ -14,8 +14,15 @@ logger = logging.getLogger(__name__)
 PIPELINE_CONFIG = {
     "features": {
         "required_schema": ["user_id", "event_time", "product_id", "price", "brand", "category_code"],
-        "target_cols": [
-            "Recency", "Frequency", "Monetary", "Average_Basket_Value", "Brand_Diversity", "Category_Diversity"
+       "target_cols": [
+            "Recency",
+            "Frequency",
+            "Monetary",
+            "Average_Basket_Value",
+            "Brand_Diversity",
+            "Category_Diversity",
+            "Purchase_Days",
+            "Purchase_Months"
         ]
     },
     "preprocessing": {
@@ -48,12 +55,6 @@ def build_features(df: pd.DataFrame, output_path: str = "output/customer_feature
     ).reset_index()
 
     # --- Đặc trưng mở rộng ---
-    logger.info("Tính toán đặc trưng Interpurchase_Time bằng Vectorized Operation...")
-    df_sorted = df.sort_values(by=["user_id", "event_time"])
-    
-    df_sorted["gap_days"] = df_sorted.groupby("user_id")["event_time"].diff().dt.total_seconds() / 86400.0
-    ipt = df_sorted.groupby("user_id")["gap_days"].mean().reset_index()
-    ipt.columns = ["user_id", "Interpurchase_Time"]
 
     brand_div = df.groupby("user_id")["brand"].nunique().reset_index()
     brand_div.columns = ["user_id", "Brand_Diversity"]
@@ -65,9 +66,32 @@ def build_features(df: pd.DataFrame, output_path: str = "output/customer_feature
     abv["Average_Basket_Value"] = abv["Monetary"] / abv["Frequency"]
     abv = abv[["user_id", "Average_Basket_Value"]]
 
+    purchase_days = df.groupby("user_id")["event_time"].apply(
+        lambda x: x.dt.date.nunique()
+    ).reset_index()
+
+    purchase_days.columns = [
+        "user_id",
+        "Purchase_Days"
+    ]
+
+    purchase_months = df.groupby("user_id")["event_time"].apply(
+        lambda x: x.dt.tz_localize(None).dt.to_period("M").nunique()
+    ).reset_index()
+    purchase_months.columns = [
+        "user_id",
+        "Purchase_Months"
+    ]
+
     # --- Gộp tập dữ liệu ---
     features = rfm.copy()
-    for extra in [ipt, brand_div, cat_div, abv]:
+    for extra in [
+        brand_div,
+        cat_div,
+        abv,
+        purchase_days,
+        purchase_months
+    ]:
         features = features.merge(extra, on="user_id", how="left")
 
     features.fillna(0, inplace=True)
@@ -114,17 +138,25 @@ def scale_and_reduce(
             logger.info(f"    -> Winsorized feature: {col}")
 
     # 2. Log Transform: Áp dụng cho toàn bộ đặc trưng có độ lệch (skew) lớn
-    cols_to_log = feature_cols
+    cols_to_log = [
+        "Frequency",
+        "Monetary",
+        "Average_Basket_Value"
+    ]
     for col in cols_to_log:
         if col in X_df.columns:
             # Kiểm tra độ lệch (skew) để quyết định có áp dụng log hay không
-            if X_df[col].skew() > prep_cfg["skew_threshold"]:
-                X_df[col] = np.log1p(X_df[col])
-                logger.info(f"    -> Applied Log1p on skewed feature: {col}")
+            X_df[col] = np.log1p(X_df[col])
+            logger.info(f"    -> Applied Log1p on skewed feature: {col}")
 
-    if not np.isfinite(X_df.values).all():
-        raise ValueError("ML Preprocessing Error: Dữ liệu chứa các ký tự không hợp lệ như NaN hoặc Infinite (inf).")
+    numeric_df = X_df.select_dtypes(include=["number"])
+    numeric_df = numeric_df.astype(float)
 
+    if not np.isfinite(numeric_df.values).all():
+        raise ValueError(
+            "ML Preprocessing Error: Dữ liệu chứa NaN hoặc Infinite (inf)."
+        )
+        
     # RobustScaler
     scaler = RobustScaler()
     X_scaled = scaler.fit_transform(X_df.values)

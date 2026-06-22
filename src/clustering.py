@@ -10,12 +10,14 @@ from sklearn.preprocessing import RobustScaler
 
 # 🎯 CỐ ĐỊNH BỘ ĐẶC TRƯNG LÕI THEO YÊU CẦU
 FIXED_FEATURE_COLS = [
-    "Recency", 
-    "Frequency", 
-    "Monetary", 
+    "Recency",
+    "Frequency",
+    "Monetary",
     "Average_Basket_Value",
     "Brand_Diversity",
-    "Category_Diversity"
+    "Category_Diversity",
+    "Purchase_Days",
+    "Purchase_Months"
 ]
 
 # ==========================================================
@@ -25,8 +27,8 @@ def run_kmeans_all(X_scaled: np.ndarray):
     results = {}
     models = {}
 
-    print("\n=== K-MEANS (k = 2..9) ===")
-    for k in range(2, 10):
+    print("\n=== K-MEANS (k = 2..16) ===")
+    for k in range(2, 16):
         model = KMeans(n_clusters=k, random_state=42, n_init=10)
         labels = model.fit_predict(X_scaled)
 
@@ -47,10 +49,14 @@ def run_gmm_all(X_scaled: np.ndarray):
     results = {}
     models = {}
 
-    print("\n=== GMM (k = 2..9) ===")
-    for k in range(2, 10):
+    print("\n=== GMM (k = 2..16) ===")
+    for k in range(2, 16):
         model = GaussianMixture(
-            n_components=k, covariance_type="full", random_state=42
+            n_components=k,
+            covariance_type="tied",
+            reg_covar=1e-2,
+            n_init=5,
+            random_state=42
         )
         labels = model.fit_predict(X_scaled)
 
@@ -75,9 +81,13 @@ def run_kmeans(X_scaled: np.ndarray, n_clusters: int = 5):
 
 
 def run_gmm(X_scaled: np.ndarray, n_clusters: int = 5):
-    """Hàm wrapper hỗ trợ giao diện tính toán động thuật toán GMM"""
+
     model = GaussianMixture(
-        n_components=n_clusters, covariance_type="full", random_state=42
+        n_components=n_clusters,
+        covariance_type="tied",
+        reg_covar=1e-2,
+        n_init=5,
+        random_state=42
     )
     labels = model.fit_predict(X_scaled)
     return labels, model
@@ -86,7 +96,10 @@ def run_gmm(X_scaled: np.ndarray, n_clusters: int = 5):
 def run_hdbscan(X_scaled: np.ndarray, min_cluster_size: int = 50):
     """Hàm wrapper hỗ trợ cả tiến trình chính lẫn giao diện tính toán động HDBSCAN"""
     model = hdbscan.HDBSCAN(
-        min_cluster_size=min_cluster_size, min_samples=10, metric="euclidean"
+        min_cluster_size=500,
+        min_samples=50,
+        cluster_selection_method="eom",
+        metric="euclidean"
     )
     labels = model.fit_predict(X_scaled)
 
@@ -178,7 +191,7 @@ if __name__ == "__main__":
     X_scaled = scaled_df.drop(columns=["user_id"]).values
     X_pca = pca_df.drop(columns=["user_id"]).values
 
-    print("🚀 Bắt đầu khởi chạy phân cụm trên tập dữ liệu đã chuẩn hóa...")
+    print("Bắt đầu khởi chạy phân cụm trên tập dữ liệu đã chuẩn hóa...")
     run_all_clustering(features, X_scaled, X_pca)
 
-    print("🎉 Tiến trình phân cụm đã hoàn tất thành công và đồng bộ!")
+    print("Tiến trình phân cụm đã hoàn tất thành công và đồng bộ!")

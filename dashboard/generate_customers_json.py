@@ -63,10 +63,14 @@ print(f"Đã load {len(df):,} khách hàng")
 # PHẢI GIỐNG HỆT feature_engineering.py
 # ==========================================================
 FEATURE_COLS = [
-    "Recency", 
-    "Frequency", 
-    "Monetary", 
-    "Average_Basket_Value"
+    "Recency",
+    "Frequency",
+    "Monetary",
+    "Average_Basket_Value",
+    "Brand_Diversity",
+    "Category_Diversity",
+    "Purchase_Days",
+    "Purchase_Months"
 ]
 
 # Chỉ giữ các cột thực sự tồn tại
@@ -92,15 +96,11 @@ print("Sử dụng dữ liệu gốc và để scaler xử lý theo pipeline đ�
 # ==========================================================
 scaler = None
 pca = None
-kmeans_model = None
+
 
 try:
     scaler = joblib.load(os.path.join(models_dir, "scaler.pkl"))
     pca = joblib.load(os.path.join(models_dir, "pca.pkl"))
-
-    kmeans_path = os.path.join(models_dir, "kmeans.pkl")
-    if os.path.exists(kmeans_path):
-        kmeans_model = joblib.load(kmeans_path)
 
     print("Đã load models thành công")
 except Exception as e:
@@ -193,49 +193,23 @@ scores = {
     "hdbscan": None
 }
 
-best_algorithm = "K-Means"
-best_k = 2
-best_score = -1.0
+
 
 # ==========================================================
 # 1. K-MEANS (K = 2 → 9)
 # ==========================================================
 print("\nK-MEANS")
 
-for k in range(2, 10):
+for k in range(2, 16):
     print(f"   → K = {k}")
 
-    # Kiểm tra model KMeans đã lưu có thực sự tương thích hay không
-    use_saved_model = (
-        kmeans_model is not None
-        and hasattr(kmeans_model, "n_clusters")
-        and hasattr(kmeans_model, "n_features_in_")
-        and k == kmeans_model.n_clusters
-        and X_scaled.shape[1] == kmeans_model.n_features_in_
+    km = KMeans(
+        n_clusters=k,
+        random_state=42,
+        n_init=10
     )
 
-    if use_saved_model:
-        try:
-            print("Dùng model KMeans đã lưu")
-            labels = kmeans_model.predict(X_scaled)
-        except Exception as e:
-            print(f"Model đã lưu không tương thích: {e}")
-            print("Huấn luyện lại KMeans tạm thời...")
-
-            km = KMeans(
-                n_clusters=k,
-                random_state=42,
-                n_init=10
-            )
-            labels = km.fit_predict(X_scaled)
-    else:
-        # Nếu model không phù hợp thì huấn luyện mới
-        km = KMeans(
-            n_clusters=k,
-            random_state=42,
-            n_init=10
-        )
-        labels = km.fit_predict(X_scaled)
+    labels = km.fit_predict(X_scaled)
 
     df[f"k{k}"] = labels
 
@@ -248,17 +222,13 @@ for k in range(2, 10):
     scores["kmeans"][str(k)] = score
     print(f"      Silhouette = {score:.4f}")
 
-    if score > best_score:
-        best_score = score
-        best_k = k
-        best_algorithm = "K-Means"
 
 # ==========================================================
 # 2. GMM (K = 2 → 9)
 # ==========================================================
 print("\nGAUSSIAN MIXTURE MODEL")
 
-for k in range(2, 10):
+for k in range(2, 16):
     print(f"   → K = {k}")
 
     try:
@@ -281,10 +251,7 @@ for k in range(2, 10):
     scores["gmm"][str(k)] = score
     print(f"      Silhouette = {score:.4f}")
 
-    if score > best_score:
-        best_score = score
-        best_k = k
-        best_algorithm = "GMM"
+
 
 # ==========================================================
 # 3. HDBSCAN
@@ -316,10 +283,6 @@ if HAS_HDBSCAN:
         scores["hdbscan"] = score
         print(f"      Silhouette = {score:.4f}")
 
-        if score > best_score:
-            best_score = score
-            best_k = len(non_noise)
-            best_algorithm = "HDBSCAN"
 
     except Exception as e:
         print(f"      Lỗi HDBSCAN: {e}")
@@ -333,9 +296,36 @@ else:
 # ==========================================================
 # BEST RESULT
 # ==========================================================
+# ==========================================================
+# LOAD BEST RESULT FROM evaluation.py
+# ==========================================================
+eval_path = os.path.join(
+    PROJECT_ROOT,
+    "output",
+    "evaluation_results.csv"
+)
+
+eval_df = pd.read_csv(eval_path)
+
+best_row = eval_df[
+    eval_df["Best"] == True
+].iloc[0]
+
+best_algorithm = best_row["Algorithm"]
+
+if pd.notna(best_row["Config_K"]):
+    best_k = int(best_row["Config_K"])
+else:
+    best_k = 0
+
+best_score = float(best_row["Final_Score"])
+
+
+
+
 print(f"\nThuật toán tốt nhất : {best_algorithm}")
 print(f"K tối ưu            : {best_k}")
-print(f"Silhouette Score    : {best_score:.4f}")
+print(f"Final Score         : {best_score:.4f}")
 
 # ==========================================================
 # EXPORT DATA
@@ -364,11 +354,11 @@ for _, row in df.iterrows():
     }
 
     # K-Means labels
-    for k in range(2, 10):
+    for k in range(2, 16):
         row_data[f"k{k}"] = int(row.get(f"k{k}", 0))
 
     # GMM labels
-    for k in range(2, 10):
+    for k in range(2, 16):
         row_data[f"g{k}"] = int(row.get(f"g{k}", 0))
 
     export_data.append(row_data)
@@ -385,7 +375,7 @@ output = {
         "feature_columns": feature_cols,
         "best_algorithm": best_algorithm,
         "best_k": int(best_k),
-        "best_silhouette_score": float(best_score),
+        "best_final_score": float(best_score),
     },
 
     "data": export_data,
@@ -414,5 +404,5 @@ print(f"File JSON: {output_path}")
 print(f"Tổng khách hàng: {len(export_data):,}")
 print(f"Thuật toán tốt nhất: {best_algorithm}")
 print(f"K tối ưu: {best_k}")
-print(f"Silhouette Score: {best_score:.4f}")
+print(f"Final Score: {best_score:.4f}")
 print("=" * 70)

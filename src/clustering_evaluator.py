@@ -23,7 +23,7 @@ def run_clustering_experiments(X_scaled, X_pca=None):
     # =====================================================
     # 1. K-MEANS
     # =====================================================
-    for k in range(2, 11):
+    for k in range(2, 16):
 
         try:
 
@@ -115,12 +115,15 @@ def run_clustering_experiments(X_scaled, X_pca=None):
     # =====================================================
     # 2. GMM
     # =====================================================
-    for c in range(2, 11):
+    for c in range(2, 16):
 
         try:
 
             gmm = GaussianMixture(
                 n_components=c,
+                covariance_type="tied",
+                reg_covar=1e-2,
+                n_init=5,
                 random_state=42
             )
 
@@ -191,8 +194,9 @@ def run_clustering_experiments(X_scaled, X_pca=None):
     try:
 
         hdb = hdbscan.HDBSCAN(
-            min_cluster_size=50,
-            min_samples=10
+            min_cluster_size=500,
+            min_samples=50,
+            cluster_selection_method="eom"
         )
 
         X_for_hdbscan = X_pca if X_pca is not None else X_scaled

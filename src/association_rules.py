@@ -26,15 +26,15 @@ def load_and_prepare_data():
     # Loại bỏ các dòng thiếu category_code
     df = df.dropna(subset=["category_code", "user_session", "user_id"])
     
-    print(f"✅ Đã tải {len(df)} giao dịch mua hàng hợp lệ.")
+    print(f"Đã tải {len(df)} giao dịch mua hàng hợp lệ.")
     return df
 
 def run_fpgrowth_and_rules(transactions, min_support, name="Global"):
     if len(transactions) == 0:
-        print(f"⚠️ {name}: Không có giao dịch nào.")
+        print(f"{name}: Không có giao dịch nào.")
         return pd.DataFrame()
         
-    print(f"🚀 {name}: Chạy FP-Growth trên {len(transactions)} giỏ hàng...")
+    print(f"{name}: Chạy FP-Growth trên {len(transactions)} giỏ hàng...")
     
     te = TransactionEncoder()
     te_ary = te.fit(transactions).transform(transactions)
@@ -44,7 +44,7 @@ def run_fpgrowth_and_rules(transactions, min_support, name="Global"):
     frequent_itemsets = fpgrowth(df_basket, min_support=min_support, use_colnames=True)
     
     if frequent_itemsets.empty:
-        print(f"⚠️ {name}: Không tìm thấy Frequent Itemsets với min_support={min_support}.")
+        print(f"{name}: Không tìm thấy Frequent Itemsets với min_support={min_support}.")
         return pd.DataFrame()
         
     # Tạo Association Rules
@@ -58,9 +58,9 @@ def run_fpgrowth_and_rules(transactions, min_support, name="Global"):
         rules["antecedents"] = rules["antecedents"].apply(lambda x: ", ".join(list(x)))
         rules["consequents"] = rules["consequents"].apply(lambda x: ", ".join(list(x)))
         
-        print(f"🌟 {name}: Tìm thấy {len(rules)} luật kết hợp.")
+        print(f"{name}: Tìm thấy {len(rules)} luật kết hợp.")
     else:
-        print(f"⚠️ {name}: Không tìm thấy luật kết hợp thỏa mãn điều kiện.")
+        print(f"{name}: Không tìm thấy luật kết hợp thỏa mãn điều kiện.")
         
     return rules
 
@@ -114,13 +114,13 @@ def main():
                 if not rules_seg.empty:
                     seg_path = os.path.join(OUTPUT_DIR, f"segment_{int(c)}_rules.csv")
                     rules_seg.to_csv(seg_path, index=False, encoding="utf-8-sig")
-                    print(f"💾 Đã lưu Rules cho Segment {int(c)} tại: {seg_path}")
+                    print(f"Đã lưu Rules cho Segment {int(c)} tại: {seg_path}")
         else:
-            print(f"⚠️ Không tìm thấy cột {TARGET_CLUSTER_COL} trong tệp phân cụm.")
+            print(f"Không tìm thấy cột {TARGET_CLUSTER_COL} trong tệp phân cụm.")
     else:
-        print(f"⚠️ Không tìm thấy tệp {CLUSTER_DATA_PATH}. Bỏ qua khai phá theo phân cụm.")
+        print(f"Không tìm thấy tệp {CLUSTER_DATA_PATH}. Bỏ qua khai phá theo phân cụm.")
         
-    print("\n🎉 Tiến trình Khai phá Luật kết hợp hoàn tất!")
+    print("\nTiến trình Khai phá Luật kết hợp hoàn tất!")
 
 if __name__ == "__main__":
     main()

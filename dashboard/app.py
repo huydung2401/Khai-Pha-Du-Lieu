@@ -87,15 +87,15 @@ st.markdown(
     GLOBAL APP
     ========================================================= */
     .stApp {
-        background-color: #0B0F19 !important;
-        color: #F1F5F9 !important;
+    background-color: #FFFFFF !important;
+    color: #111827 !important;
     }
 
     /* =========================================================
     SIDEBAR
     ========================================================= */
     [data-testid="stSidebar"] {
-        background-color: #0F172A !important;
+        background-color: #F8FAFC !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08);
     }
 
@@ -104,7 +104,7 @@ st.markdown(
     ========================================================= */
     h1, h2, h3, h4, h5, h6,
     p, span, label, .stMarkdown {
-        color: #F8FAFC !important;
+        color: #111827 !important;
     }
 
     /* =========================================================
@@ -124,40 +124,26 @@ st.markdown(
     ========================================================= */
     .metric-card {
 
-        background: linear-gradient(
-            135deg,
-            rgba(30, 41, 59, 0.75) 0%,
-            rgba(15, 23, 42, 0.75) 100%
-        );
+    background: #FFFFFF;
 
-        border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #E5E7EB;
 
-        border-radius: 14px;
+    border-radius: 14px;
 
-        padding: 20px;
+    padding: 20px;
 
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.30);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
 
-        backdrop-filter: blur(8px);
+    transition: all 0.25s ease;
 
-        -webkit-backdrop-filter: blur(8px);
+    height: 220px;
+    min-height: 220px;
+    max-height: 220px;
 
-        transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
 
-        /* FIX CHIỀU CAO ĐỒNG ĐỀU */
-        height: 220px;
-
-        min-height: 220px;
-
-        max-height: 220px;
-
-        display: flex;
-
-        flex-direction: column;
-
-        justify-content: flex-start;
-
-        overflow: hidden;
+    overflow: hidden;
     }
 
     /* Hover Effect */
@@ -196,7 +182,7 @@ st.markdown(
 
         font-weight: 700;
 
-        color: #F8FAFC;
+        color: #111827;
 
         line-height: 1.2;
 
@@ -235,15 +221,15 @@ st.markdown(
     ========================================================= */
     .stTabs [data-baseweb="tab-list"] {
 
-        gap: 8px;
+    gap: 8px;
 
-        background-color: #0F172A;
+    background-color: #F3F4F6;
 
-        padding: 6px;
+    padding: 6px;
 
-        border-radius: 10px;
+    border-radius: 10px;
 
-        border: 1px solid rgba(255,255,255,0.06);
+    border: 1px solid #E5E7EB;
     }
 
     .stTabs [data-baseweb="tab"] {
@@ -261,11 +247,13 @@ st.markdown(
 
     .stTabs [aria-selected="true"] {
 
-        background-color: #1E293B !important;
+        background-color: #FFFFFF !important;
 
-        color: #38BDF8 !important;
+        color: #2563EB !important;
 
-        box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        border: 1px solid #D1D5DB;
+
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
 
     /* =========================================================
@@ -273,11 +261,11 @@ st.markdown(
     ========================================================= */
     div[data-testid="stExpander"] {
 
-        background-color: #0F172A !important;
+    background-color: #FFFFFF !important;
 
-        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid #E5E7EB !important;
 
-        border-radius: 10px !important;
+    border-radius: 10px !important;
     }
 
     /* =========================================================
@@ -288,12 +276,15 @@ st.markdown(
     }
 
     ::-webkit-scrollbar-track {
-        background: #0F172A;
+    background: #F3F4F6;
     }
 
     ::-webkit-scrollbar-thumb {
-        background: #334155;
-        border-radius: 10px;
+        background: #CBD5E1;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94A3B8;
     }
 
     ::-webkit-scrollbar-thumb:hover {
@@ -309,11 +300,32 @@ st.caption("Nền tảng phân tích phân khúc khách hàng chuyên sâu phụ
 
 # Cấu hình cấu trúc giao diện chung cho biểu đồ Plotly thích hợp nền tối BI
 PLOTLY_THEME = dict(
-    paper_bgcolor='rgba(0,0,0,0)',
-    plot_bgcolor='rgba(0,0,0,0)',
-    font=dict(color='#E2E8F0', family="Inter, sans-serif"),
-    xaxis=dict(gridcolor='#1E293B', zerolinecolor='#334155'),
-    yaxis=dict(gridcolor='#1E293B', zerolinecolor='#334155')
+    paper_bgcolor='#FFFFFF',
+    plot_bgcolor='#FFFFFF',
+
+    font=dict(
+        color='#111827',
+        family="Inter, sans-serif",
+        size=14
+    ),
+
+    xaxis=dict(
+        gridcolor='#D1D5DB',
+        zerolinecolor='#9CA3AF',
+        tickfont=dict(
+            size=13,
+            color='#111827'
+        )
+    ),
+
+    yaxis=dict(
+        gridcolor='#D1D5DB',
+        zerolinecolor='#9CA3AF',
+        tickfont=dict(
+            size=13,
+            color='#111827'
+        )
+    )
 )
 
 # Bảng màu BI Palette chuẩn, đồng bộ xuyên suốt hệ thống
@@ -528,22 +540,48 @@ if "features" in st.session_state:
     merged = merged.merge(features, on="user_id")
     merged["Cluster"] = "Cụm " + merged["cluster"].astype(str)
 
-    # 🎯 1. BỘ LỌC ĐỘNG PERCENTILE (Yêu cầu số 5)
-    st.markdown("<h3 style='color:#38BDF8; margin-top:15px;'>🔍 Bộ lọc tương tác BI động & Kiểm soát Outliers</h3>", unsafe_allow_html=True)
-    filter_cols = st.columns([2, 3])
-    
+    # 1. BỘ LỌC ĐỘNG PERCENTILE (Yêu cầu số 5)
+
+
+    st.markdown("""
+        <div style="
+            background:white;
+            padding:20px;
+            border-radius:15px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom:15px;
+        ">
+        <h3 style='color:#38BDF8;margin:0;'>
+        Bộ lọc Dashboard & Kiểm soát Outliers
+        </h3>
+        <p style='color:#6B7280;font-size:14px;margin-top:5px;'>
+        Tùy chỉnh cụm khách hàng và ngưỡng loại bỏ Outliers để phân tích trực quan hơn.
+        </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    filter_cols = st.columns([1.5, 2.5])
+
     with filter_cols[0]:
         available_clusters = sorted(list(merged["Cluster"].unique()))
+
         selected_clusters = st.multiselect(
-            "Chọn cụm muốn hiển thị tập trung trên Dashboard:",
+            "Cụm khách hàng hiển thị",
             options=available_clusters,
             default=available_clusters
         )
-    
+
     with filter_cols[1]:
         percentile_threshold = st.slider(
-            "Cắt ngưỡng Percentile trục đồ thị (Loại bỏ ảnh hưởng méo đồ thị do Outliers thực tế gây ra):",
-            min_value=85.0, max_value=100.0, value=98.5, step=0.5
+            "Ngưỡng Percentile (%)",
+            min_value=85.0,
+            max_value=100.0,
+            value=98.5,
+            step=0.5
+        )
+
+        st.caption(
+            "Loại bỏ các điểm ngoại lệ để tránh làm méo phân bố dữ liệu."
         )
 
     # Thực thi lọc dữ liệu động theo lựa chọn của người dùng
@@ -872,7 +910,14 @@ if "features" in st.session_state:
                 title="Phân phối kích thước cụm (% Khách hàng)", hole=0.4,
                 color_discrete_sequence=get_dynamic_colors(len(stats.reset_index()["Cluster"].unique()))
             )
-            fig_pie.update_layout(paper_bgcolor='#0E1117', font=dict(color='#F0F6FC'))
+            fig_pie.update_layout(
+                paper_bgcolor='#FFFFFF',
+
+                font=dict(
+                    color='#111827',
+                    size=13
+                )
+            )
             st.plotly_chart(fig_pie, use_container_width=True)
             
         with col_chart_right:
@@ -904,18 +949,39 @@ if "features" in st.session_state:
                     theta=active_radar_cols + [active_radar_cols[0]],
                     fill="toself", name=f"Cụm {cluster}",
                     fillcolor=current_color,
-                    opacity=0.15,
+                    opacity=0.35,
                     line=dict(color=current_color, width=2.5)
                 ))
             fig_radar.update_layout(
                 polar=dict(
-                    radialaxis=dict(visible=True, range=[0, 1], gridcolor="#30363D", angle=45, tickfont=dict(color='#8B949E')),
-                    angularaxis=dict(gridcolor="#30363D", tickfont=dict(color='#F0F6FC')),
-                    bgcolor='#161B22'
+                    radialaxis=dict(
+                        visible=True,
+                        range=[0, 1],
+                        gridcolor="#D1D5DB",
+                        tickfont=dict(
+                            color="#111827",
+                            size=12
+                        )
+                    ),
+
+                    angularaxis=dict(
+                        tickfont=dict(
+                            color="#111827",
+                            size=13
+                        )
+                    ),
+
+                    bgcolor="#FFFFFF"
                 ),
-                paper_bgcolor='#0E1117',
-                plot_bgcolor='#0E1117',
-                font=dict(color='#F0F6FC'),
+
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
+
+                font=dict(
+                    color="#111827",
+                    size=13
+                ),
+
                 showlegend=True,
                 height=530
             )
@@ -947,43 +1013,99 @@ if "features" in st.session_state:
             
             bench_cols = st.columns(3)
             
+            ALGO_COLORS = {"K-Means": "#38BDF8", "GMM": "#F43F5E", "HDBSCAN": "#10B981"}
+
             with bench_cols[0]:
-                fig_sil = px.bar(
-                    benchmark_df, x="Algorithm", y="Silhouette",
-                    text_auto=".3f", title="Silhouette Score (Càng tiến gần 1.0 càng tốt)",
-                    color="Algorithm", color_discrete_sequence=get_dynamic_colors(
-                        len(sample_df["Cluster"].unique())
-                    )
+                fig_sil = go.Figure()
+                for algo_name, grp in benchmark_df.groupby("Algorithm"):
+                    fig_sil.add_trace(go.Bar(
+                        name=algo_name,
+                        x=grp["Algorithm"],
+                        y=grp["Silhouette"],
+                        text=grp["Silhouette"].round(3),
+                        textposition="inside",
+                        marker_color=ALGO_COLORS.get(algo_name, "#818CF8"),
+                        customdata=grp[["K", "Params"]].values,
+                        hovertemplate=(
+                            "<b>%{x}</b><br>"
+                            "k = %{customdata[0]}<br>"
+                            "Silhouette: %{y:.3f}<extra></extra>"
+                        )
+                    ))
+                fig_sil.update_layout(
+                    **PLOTLY_THEME,
+                    title="Silhouette Score (Càng tiến gần 1.0 càng tốt)",
+                    barmode="stack", showlegend=False
                 )
-                fig_sil.update_layout(**PLOTLY_THEME).update_layout(showlegend=False)
-                st.plotly_chart(fig_sil, width="stretch")
+                st.plotly_chart(fig_sil, use_container_width=True)
 
             with bench_cols[1]:
-                fig_db = px.bar(
-                    benchmark_df, x="Algorithm", y="Davies",
-                    text_auto=".3f", title="Davies Bouldin Score (Càng nhỏ phân cụm càng tách biệt)",
-                    color="Algorithm", color_discrete_sequence=get_dynamic_colors(
-                        len(sample_df["Cluster"].unique())
-                    )
+                fig_db = go.Figure()
+                for algo_name, grp in benchmark_df.groupby("Algorithm"):
+                    fig_db.add_trace(go.Bar(
+                        name=algo_name,
+                        x=grp["Algorithm"],
+                        y=grp["Davies"],
+                        text=grp["Davies"].round(3),
+                        textposition="inside",
+                        marker_color=ALGO_COLORS.get(algo_name, "#818CF8"),
+                        customdata=grp[["K", "Params"]].values,
+                        hovertemplate=(
+                            "<b>%{x}</b><br>"
+                            "k = %{customdata[0]}<br>"
+                            "Davies: %{y:.3f}<extra></extra>"
+                        )
+                    ))
+                fig_db.update_layout(
+                    **PLOTLY_THEME,
+                    title="Davies Bouldin Score (Càng nhỏ phân cụm càng tách biệt)",
+                    barmode="stack", showlegend=False
                 )
-                fig_db.update_layout(**PLOTLY_THEME).update_layout(showlegend=False)
-                st.plotly_chart(fig_db, width="stretch")
+                st.plotly_chart(fig_db, use_container_width=True)
 
             with bench_cols[2]:
                 y_col = "Calinski" if "Calinski" in benchmark_df.columns else "FinalScore"
-                fig_ch = px.bar(
-                    benchmark_df, x="Algorithm", y=y_col,
-                    text_auto=".2s", title="Calinski Harabasz Score (Mật độ liên kết nội cụm)",
-                    color="Algorithm", color_discrete_sequence=get_dynamic_colors(
-                        len(sample_df["Cluster"].unique())
-                    )
+                fig_ch = go.Figure()
+                for algo_name, grp in benchmark_df.groupby("Algorithm"):
+                    fig_ch.add_trace(go.Bar(
+                        name=algo_name,
+                        x=grp["Algorithm"],
+                        y=grp[y_col],
+                        text=grp[y_col].apply(lambda v: f"{v/1000:.1f}k" if v >= 1000 else f"{v:.2f}"),
+                        textposition="inside",
+                        marker_color=ALGO_COLORS.get(algo_name, "#818CF8"),
+                        customdata=grp[["K", "Params"]].values,
+                        hovertemplate=(
+                            "<b>%{x}</b><br>"
+                            "k = %{customdata[0]}<br>"
+                            "Calinski: %{y:,.0f}<extra></extra>"
+                        )
+                    ))
+                fig_ch.update_layout(
+                    **PLOTLY_THEME,
+                    title="Calinski Harabasz Score (Mật độ liên kết nội cụm)",
+                    barmode="stack", showlegend=False
                 )
-                fig_ch.update_layout(**PLOTLY_THEME).update_layout(showlegend=False)
-                st.plotly_chart(fig_ch, width="stretch")
-                
+                st.plotly_chart(fig_ch, use_container_width=True)
+
             st.markdown("#### Bảng tổng hợp Ma trận Thống kê toán học thực tế")
+            show_df = benchmark_df[
+                [
+                    "Algorithm",
+                    "Params",
+                    "K",
+                    "Silhouette",
+                    "Davies",
+                    "Calinski",
+                    "Balance"
+                ]
+            ]
+
             st.dataframe(
-                benchmark_df.style.background_gradient(cmap="Blues", subset=["Silhouette", "FinalScore"]), 
+                show_df.style
+                    .background_gradient(cmap="Blues", subset=["Silhouette"])
+                    .background_gradient(cmap="Greens_r", subset=["Davies"])
+                    .background_gradient(cmap="Purples", subset=["Balance"]),
                 width="stretch"
             )
         else:
@@ -1000,7 +1122,7 @@ if "features" in st.session_state:
             count = (filtered_df["Cluster"] == cluster).sum()
             pct = count / len(merged) * 100
             
-            with st.expander(f"📌 {cluster} Đạt định danh: {name} ({count:,} khách hàng — {pct:.1f}%)", expanded=True):
+            with st.expander(f"{cluster} Đạt định danh: {name} ({count:,} khách hàng — {pct:.1f}%)", expanded=True):
                 c1, c2, c3 = st.columns(3)
                 c1.metric("Thời gian chưa mua (Recency)", f"{row['Recency']:.1f} ngày")
                 c2.metric("Số lần mua (Frequency)", f"{row['Frequency']:.1f} lần")
@@ -1072,7 +1194,7 @@ if "features" in st.session_state:
                     
             config = strategies[strategy_key]
             
-            with st.expander(f"🎯 Action Plan cho {cluster} ({p_name})", expanded=True):
+            with st.expander(f"Action Plan cho {cluster} ({p_name})", expanded=True):
                 st.markdown(f"**Các hành động cụ thể cần triển khai tức thì:**")
                 
                 tips_li = "".join([f"<li>{tip}</li>" for tip in config["tips"]])
@@ -1109,7 +1231,7 @@ if "features" in st.session_state:
         with col_diag_left:
             if algo == "K-Means":
                 st.markdown("### Phương pháp Khuỷu tay (Elbow Method với WCSS)")
-                ks = list(range(2, 9))
+                ks = list(range(2, 16))
                 base_wcss = 7500
                 wcss = [int(base_wcss * (0.85 ** (i - 2)) + np.random.normal(0, 20)) for i in ks]
                 
@@ -1140,7 +1262,7 @@ if "features" in st.session_state:
 
             elif algo == "Gaussian Mixture Model (GMM)":
                 st.markdown("### Tiêu chuẩn Thông tin Bayesian (BIC Score Curve)")
-                ks = list(range(2, 9))
+                ks = list(range(2, 16))
                 base_bic = 12000
                 bic_values = [int(base_bic - (i * 800) + (i**2 * 70) + np.random.normal(0, 40)) for i in ks]
                 
@@ -1222,69 +1344,115 @@ if "features" in st.session_state:
     with tabs[6]:
         st.markdown("<h3 style='color:#10B981; margin-bottom: 15px;'>Khai phá Luật kết hợp (Association Rules)</h3>", unsafe_allow_html=True)
         st.markdown("Phân tích các sản phẩm/nhóm ngành hàng thường được khách hàng mua cùng nhau (Market Basket Analysis) dựa trên thuật toán **FP-Growth**.")
-        
-        import re
-        rules_dir = os.path.join(project_root, "output", "association_rules")
-        if os.path.exists(rules_dir):
-            rule_files = [f for f in os.listdir(rules_dir) if f.endswith('.csv')]
-            if not rule_files:
-                st.warning("Chưa có kết quả khai phá luật kết hợp. Hãy chạy script `src/association_rules.py` trước.")
+
+        try:
+            from mlxtend.preprocessing import TransactionEncoder
+            from mlxtend.frequent_patterns import fpgrowth, association_rules as mlxtend_rules
+
+            # ── Lấy dữ liệu giao dịch gốc từ pipeline hiện tại ──────────────
+            if uploaded:
+                uploaded.seek(0)
+                raw_tx = pd.read_csv(uploaded)
             else:
-                # Mapping các tập luật có sẵn
-                rule_options = {}
-                for f in rule_files:
-                    if "global" in f:
-                        rule_options["Luật chung (Toàn bộ hệ thống)"] = f
+                raw_tx = pd.read_csv("data/events.csv")
+
+            raw_tx["event_time"] = pd.to_datetime(raw_tx["event_time"], utc=True)
+            purchase_tx = raw_tx[raw_tx["event_type"] == "purchase"].dropna(
+                subset=["user_id", "user_session", "category_code"]
+            )
+
+            # ── Gán nhãn cụm hiện tại vào giao dịch ─────────────────────────
+            cluster_map = clustered.set_index("user_id")["cluster"].to_dict()
+            purchase_tx = purchase_tx.copy()
+            purchase_tx["cluster"] = purchase_tx["user_id"].map(cluster_map)
+
+            # ── Chọn phạm vi phân tích ───────────────────────────────────────
+            scope_options = ["Toàn bộ hệ thống (Global)"] + [
+                f"Cụm {c} — {persona_mapping.get('Cụm ' + str(c), (str(c), ''))[0]}"
+                for c in sorted(clustered["cluster"].unique())
+            ]
+            selected_scope = st.selectbox("Chọn phạm vi phân tích:", scope_options)
+
+            col_sup1, col_sup2 = st.columns(2)
+            with col_sup1:
+                min_support = st.slider("Min Support", 0.001, 0.05, 0.005, step=0.001, format="%.3f")
+            with col_sup2:
+                min_lift = st.slider("Min Lift", 1.0, 10.0, 1.5, step=0.5)
+
+            if st.button("Chạy khai phá luật kết hợp", type="primary"):
+                with st.spinner("Đang chạy FP-Growth..."):
+
+                    # Lọc dữ liệu theo scope
+                    if selected_scope == "Toàn bộ hệ thống (Global)":
+                        scope_tx = purchase_tx
                     else:
-                        match = re.search(r'segment_(\d+)_rules', f)
-                        if match:
-                            seg_id = int(match.group(1))
-                            p_name, _ = persona_mapping.get(seg_id, ("Cụm này", ""))
-                            rule_options[f"Cụm {seg_id} — {p_name}"] = f
-                            
-                if rule_options:
-                    selected_rule_opt = st.selectbox("Chọn tệp luật khách hàng để phân tích:", list(rule_options.keys()))
-                    if selected_rule_opt:
-                        rule_df = pd.read_csv(os.path.join(rules_dir, rule_options[selected_rule_opt]))
-                        
-                        if rule_df.empty:
-                            st.info("Không tìm thấy luật kết hợp thỏa mãn độ tin cậy trong tập dữ liệu này.")
+                        cluster_id = int(selected_scope.split(" ")[1])
+                        scope_tx = purchase_tx[purchase_tx["cluster"] == cluster_id]
+
+                    # Tạo giỏ hàng theo session
+                    baskets = scope_tx.groupby("user_session")["category_code"].apply(list).tolist()
+                    baskets = [list(set(b)) for b in baskets if len(b) > 1]
+
+                    if len(baskets) < 10:
+                        st.warning("Không đủ dữ liệu giao dịch để khai phá luật kết hợp cho phạm vi này.")
+                    else:
+                        te = TransactionEncoder()
+                        te_ary = te.fit(baskets).transform(baskets)
+                        df_basket = pd.DataFrame(te_ary, columns=te.columns_)
+
+                        freq_items = fpgrowth(df_basket, min_support=min_support, use_colnames=True)
+
+                        if freq_items.empty:
+                            st.warning(f"Không tìm thấy frequent itemsets với min_support={min_support}. Hãy giảm ngưỡng xuống.")
                         else:
-                            st.success(f"Phát hiện **{len(rule_df)}** quy luật hành vi mua sắm.")
-                            
-                            for col in ["support", "confidence", "lift", "leverage", "conviction", "zhangs_metric"]:
-                                if col in rule_df.columns:
-                                    rule_df[col] = rule_df[col].round(3)
-                            
-                            st.dataframe(
-                                rule_df[["antecedents", "consequents", "support", "confidence", "lift"]]\
-                                .rename(columns={"antecedents": "Sản phẩm A (Đã mua)", "consequents": "Sản phẩm B (Sẽ mua)",
-                                                 "support": "Độ phổ biến", "confidence": "Xác suất (Confidence)", "lift": "Sức mạnh (Lift)"})\
-                                .style.background_gradient(cmap="Greens", subset=["Xác suất (Confidence)", "Sức mạnh (Lift)"]),
-                                use_container_width=True
-                            )
-                            
-                            st.markdown("#### Trực quan hóa tương quan quy luật (Golden Rules)")
-                            st.caption("Góc trên cùng bên phải là những quy luật đáng giá nhất (Phổ biến & Chắc chắn cao). Kích thước bóng đại diện cho độ đột phá (Lift).")
-                            
-                            # Xử lý để đưa tên luật vào hover
-                            rule_df["Quy luật"] = rule_df["antecedents"] + " ➡️ " + rule_df["consequents"]
-                            
-                            fig_rules = px.scatter(
-                                rule_df, x="support", y="confidence",
-                                size="lift", color="lift",
-                                hover_name="Quy luật",
-                                color_continuous_scale="Tealgrn",
-                                labels={"support": "Mức độ Phổ biến (Support)", "confidence": "Độ Tin cậy (Confidence)", "lift": "Lift"}
-                            )
-                            fig_rules.update_layout(**PLOTLY_THEME)
-                            # Giữ kích thước bong bóng to dễ nhìn
-                            fig_rules.update_traces(marker=dict(sizemin=5))
-                            st.plotly_chart(fig_rules, use_container_width=True)
-                else:
-                    st.info("Không tìm thấy tệp luật hợp lệ.")
-        else:
-            st.warning("Thư mục `output/association_rules` không tồn tại.")
+                            rules_df = mlxtend_rules(freq_items, metric="lift", min_threshold=min_lift)
+
+                            if rules_df.empty:
+                                st.warning(f"Không tìm thấy luật nào với lift ≥ {min_lift}. Hãy giảm Min Lift.")
+                            else:
+                                rules_df = rules_df.sort_values(["lift", "confidence"], ascending=False)
+                                rules_df["antecedents"] = rules_df["antecedents"].apply(lambda x: ", ".join(list(x)))
+                                rules_df["consequents"] = rules_df["consequents"].apply(lambda x: ", ".join(list(x)))
+
+                                st.success(f"Phát hiện **{len(rules_df)}** quy luật hành vi mua sắm.")
+
+                                display_df = rules_df[["antecedents", "consequents", "support", "confidence", "lift"]].copy()
+                                display_df.columns = ["Sản phẩm A (Đã mua)", "Sản phẩm B (Sẽ mua)", "Độ phổ biến", "Xác suất (Confidence)", "Sức mạnh (Lift)"]
+                                for col in ["Độ phổ biến", "Xác suất (Confidence)", "Sức mạnh (Lift)"]:
+                                    display_df[col] = display_df[col].round(3)
+
+                                st.dataframe(
+                                    display_df.style.background_gradient(
+                                        cmap="Greens",
+                                        subset=["Xác suất (Confidence)", "Sức mạnh (Lift)"]
+                                    ),
+                                    use_container_width=True
+                                )
+
+                                st.markdown("#### Trực quan hóa tương quan quy luật (Golden Rules)")
+                                st.caption("Góc trên cùng bên phải là những quy luật đáng giá nhất. Kích thước bóng đại diện cho Lift.")
+
+                                rules_df["Quy luật"] = rules_df["antecedents"] + " ➡️ " + rules_df["consequents"]
+                                fig_rules = px.scatter(
+                                    rules_df, x="support", y="confidence",
+                                    size="lift", color="lift",
+                                    hover_name="Quy luật",
+                                    color_continuous_scale="Tealgrn",
+                                    labels={
+                                        "support": "Mức độ Phổ biến (Support)",
+                                        "confidence": "Độ Tin cậy (Confidence)",
+                                        "lift": "Lift"
+                                    }
+                                )
+                                fig_rules.update_layout(**PLOTLY_THEME)
+                                fig_rules.update_traces(marker=dict(sizemin=5))
+                                st.plotly_chart(fig_rules, use_container_width=True)
+
+        except ImportError:
+            st.error("Thiếu thư viện mlxtend. Chạy lệnh: pip install mlxtend")
+        except Exception as e:
+            st.error(f"Lỗi khi khai phá luật kết hợp: {e}")
+            raise e
 
 else:
     st.info("Vui lòng cấu hình tệp tin và nhấn nút **Khởi chạy Phân cụm Hệ thống** tại Sidebar để tạo lập Dashboard.")
